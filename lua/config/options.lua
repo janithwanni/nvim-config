@@ -16,3 +16,7 @@ vim.o.foldenable = true
 vim.o.foldmethod = "expr"
 vim.o.foldexpr = "nvim_treesitter#foldexpr()"
 --
+--
+return {
+  colorscheme = "catppuccin",
+}

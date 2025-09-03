@@ -12,18 +12,29 @@ return {
           "json",
           "lua",
           "markdown",
-          "markdown_inline",
+          -- "markdown_inline",
           "python",
           "r",
           "svelte",
-          "query",
+          -- "query",
           "regex",
           "tsx",
           "typescript",
           "vim",
           "yaml",
         },
-        highlight = { enable = true },
+        highlight = {
+          enable = true,
+          additional_vim_regex_highlighting = { "quarto" },
+          -- Increase timeout for complex files
+          timeout = 5000,
+          -- Force synchronous highlighting
+          sync_timeout = 1000,
+        },
+        -- Enable incremental selection for better parsing
+        incremental_selection = {
+          enable = true,
+        },
       })
     end,
   },

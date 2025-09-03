@@ -1,8 +1,0 @@
--- Set custom fold markers for Quarto files
--- vim.api.nvim_create_autocmd("FileType", {
---   pattern = "quarto",
---   callback = function()
---     vim.opt_local.foldmethod = "marker"
---     vim.opt_local.foldmarker = "```{r},```"
---   end,
--- })
