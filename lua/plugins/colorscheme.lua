@@ -5,10 +5,10 @@ return {
     lazy = false,
     priority = 9000,
     opts = {
-      flavour = "macchiato", -- latte, frappe, macchiato, mocha
+      flavour = "frappe",
       background = {
-        light = "macchiato",
-        dark = "machhiato",
+        light = "frappe",
+        dark = "frappe",
       },
       transparent_background = true,
       float = {

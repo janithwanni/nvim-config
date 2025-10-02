@@ -3,8 +3,13 @@ return {
   {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
+    run = ":TSUpdate",
     config = function()
       require("nvim-treesitter.configs").setup({
+        auto_install = true,
+        ignore_install = {},
+        modules = {},
+        sync_install = true,
         ensure_installed = {
           "bash",
           "html",

@@ -12,7 +12,10 @@ vim.wo.list = false -- extra option found online
 -- end
 
 -- Code folding for r code chunks
-vim.o.foldenable = true
-vim.o.foldmethod = "expr"
-vim.o.foldexpr = "nvim_treesitter#foldexpr()"
+-- vim.o.foldenable = true
+-- vim.o.foldmethod = "expr"
+-- vim.o.foldexpr = "nvim_treesitter#foldexpr()"
 --
+
+-- Global settings
+vim.opt.conceallevel = 0 -- Never conceal
