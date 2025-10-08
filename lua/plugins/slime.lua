@@ -3,6 +3,7 @@ return {
   keys = {
     { "<leader>rc", "<cmd>SlimeConfig<cr>", desc = "Slime Config" },
     -- { "<leader>rr", "<Plug>SlimeSendCell", desc = "Slime send cell" },
+    { "<leader>rs", "<Plug>SlimeRegionSend", mode = "v", desc = "Slime Send Region" },
     {
       "<leader>rr",
       function()
