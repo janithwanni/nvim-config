@@ -3,7 +3,7 @@ return {
   {
     "quarto-dev/quarto-nvim",
     dependencies = {
-      -- "jmbuhr/otter.nvim",
+      "jmbuhr/otter.nvim",
       "nvim-treesitter/nvim-treesitter",
     },
     config = function()
@@ -11,7 +11,7 @@ return {
         debug = false,
         closePreviewOnExit = true,
         lspFeatures = {
-          enabled = false,
+          enabled = true,
           chunks = "curly",
           languages = { "r", "python", "julia", "bash", "html", "mermaid" },
           diagnostics = {
@@ -23,9 +23,9 @@ return {
           },
         },
         codeRunner = {
-          enabled = false,
+          enabled = true,
           default_method = "slime", -- "molten", "slime", "iron" or <function>
-          ft_runners = {}, -- filetype to runner, ie. `{ python = "molten" }`.
+          -- ft_runners = {},  filetype to runner, ie. `{ python = "molten" }`.
           -- Takes precedence over `default_method`
           never_run = { "yaml" }, -- filetypes which are never sent to a code runner
         },

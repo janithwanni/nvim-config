@@ -1,6 +1,21 @@
 -- Keymaps are automatically loaded on the VeryLazy event
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
+-- Function to jump to next R code chunk
+
+local function next_r_chunk()
+  vim.fn.search("^```{r", "W")
+end
+
+-- Function to jump to previous R code chunk
+local function prev_r_chunk()
+  vim.fn.search("^```{r", "Wb")
+end
+
+-- Alternative: more explicit keybindings
+vim.keymap.set("n", "<leader>rn", next_r_chunk, { desc = "Next R chunk" })
+vim.keymap.set("n", "<leader>rp", prev_r_chunk, { desc = "Previous R chunk" })
+
 vim.keymap.set("n", "<leader>e", require("oil").open_float, { desc = "Open Oil File Explorer" })
 vim.keymap.set("n", "<leader>eq", require("oil").close, { desc = "Open Oil File Explorer" })
 
