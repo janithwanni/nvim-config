@@ -623,6 +623,12 @@ ins_right({
 
 ins_right(create_separator("right"))
 
-ins_right(create_mode_based_component("progress", nil, colors.BG))
+ins_right(create_mode_based_component("ctime", nil, colors.BG))
 
-require("lualine").setup(config)
+return {
+  "nvim-lualine/lualine.nvim",
+  dependencies = { "nvim-tree/nvim-web-devicons", "archibate/lualine-time" },
+  config = function()
+    require("lualine").setup(config)
+  end,
+}
