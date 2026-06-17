@@ -1,13 +1,14 @@
 return {
   "stevearc/conform.nvim",
   opts = {
+    timeout_ms = 10000,
     formatters_by_ft = {
-      javascript = { "prettier" },
-      typescript = { "prettier" },
-      html = { "prettier" },
-      css = { "prettier" },
-      scss = { "prettier" },
-      svelte = { "prettier" },
+      javascript = { "prettierd", "prettier", stop_after_first = true },
+      typescript = { "prettierd", "prettier", stop_after_first = true },
+      html = { "prettierd", "prettier", stop_after_first = true },
+      css = { "prettierd", "prettier", stop_after_first = true },
+      scss = { "prettierd", "prettier", stop_after_first = true },
+      svelte = { "prettierd", "prettier", stop_after_first = true },
       quarto = { "injected" },
       rmd = { "injected" },
       r = { "air" },

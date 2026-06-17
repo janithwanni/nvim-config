@@ -2,7 +2,7 @@ return {
   "jpalardy/vim-slime",
   keys = {
     { "<leader>rc", "<cmd>SlimeConfig<cr>", desc = "Slime Config" },
-    -- { "<leader>rr", "<Plug>SlimeSendCell", desc = "Slime send cell" },
+    { "<leader>rr", "<Plug>SlimeSendCell", desc = "Slime send cell" },
     { "<leader>rs", "<Plug>SlimeRegionSend", mode = "v", desc = "Slime Send Region" },
     {
       "<leader>rr",
@@ -17,13 +17,13 @@ return {
       end,
       desc = "Slime send cell",
     },
-    { "<leader>rr", ":<C-u>'<,'>SlimeSend<CR>", mode = "v", desc = "Slime send selection" },
   },
   init = function()
     vim.api.nvim_create_autocmd("FileType", {
       pattern = "markdown",
       callback = function()
-        vim.b.slime_cell_delimiter = "```"
+        vim.b.slime_cell_delimiter = "```{r}"
+        vim.g.slime_cell_delimiter = "```{r}"
 
         vim.b.slime_get_cell = function()
           local pos = vim.api.nvim_win_get_cursor(0)

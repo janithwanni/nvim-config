@@ -11,7 +11,7 @@ return {
     ---@type oil.SetupOpts
     opts = {},
     -- Optional dependencies
-    dependencies = { { "echasnovski/mini.icons", opts = {} } },
+    dependencies = { { "nvim-mini/mini.icons", opts = {} } },
     -- dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if you prefer nvim-web-devicons
     -- Lazy loading is not recommended because it is very tricky to make it work correctly in all situations.
     lazy = false,
@@ -152,7 +152,7 @@ return {
           -- optionally override the oil buffers window title with custom function: fun(winid: integer): string
           get_win_title = nil,
           -- preview_split: Split direction: "auto", "left", "right", "above", "below".
-          preview_split = "auto",
+          preview_split = "right",
           -- This is the config that will be passed to nvim_open_win.
           -- Change values here to customize the layout
           override = function(conf)

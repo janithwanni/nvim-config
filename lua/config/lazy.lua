@@ -32,6 +32,7 @@ require("lazy").setup({
   },
   -- install = { colorscheme = { "tokyonight", "habamax" } },
   install = { colorscheme = { "catppuccin" } },
+  opts = { colorscheme = "catppuccin-nvim" },
   checker = {
     enabled = true, -- check for plugin updates periodically
     notify = false, -- notify on update

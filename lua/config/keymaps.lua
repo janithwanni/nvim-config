@@ -21,3 +21,19 @@ vim.keymap.set("n", "<leader>eq", require("oil").close, { desc = "Open Oil File 
 
 -- vim.keymap.set("n", "jj", "4j", { noremap = true, silent = true })
 -- vim.keymap.set("n", "kk", "4k", { noremap = true, silent = true })
+
+vim.keymap.set("n", "]]", function()
+  vim.cmd([[silent! /^#\+\s]])
+end, { desc = "Next heading" })
+
+vim.keymap.set("n", "[[", function()
+  vim.cmd([[silent! ?^#\+\s?]])
+end, { desc = "Previous heading" })
+
+vim.keymap.set("n", "<leader>tt", "<cmd>Trouble todo toggle filter = {tag = {TODO}, buf = 0}<cr>", {
+  desc = "TODOs in current buffer",
+})
+
+vim.keymap.set("n", "<leader>qh", "<cmd>TelescopeQuartoHeadings<cr>", { desc = "Quarto headings" })
+
+vim.keymap.set("n", "<leader>z", "<cmd>ZenMode<cr>", { desc = "Zen Mode" })
