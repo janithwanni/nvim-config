@@ -37,3 +37,12 @@ vim.keymap.set("n", "<leader>tt", "<cmd>Trouble todo toggle filter = {tag = {TOD
 vim.keymap.set("n", "<leader>qh", "<cmd>TelescopeQuartoHeadings<cr>", { desc = "Quarto headings" })
 
 vim.keymap.set("n", "<leader>z", "<cmd>ZenMode<cr>", { desc = "Zen Mode" })
+
+vim.keymap.set("n", "<leader>fb", function()
+  require("telescope.builtin").buffers({
+    sort_lastused = true,
+    ignore_current_buffer = true,
+    layout_config = { width = 0.5, height = 0.4 },
+    previewer = false,
+  })
+end, { desc = "Find buffers (quick)" })
