@@ -34,6 +34,13 @@ return {
           })
         end,
       },
+      panache = {
+        enabled = true,
+        cmd = { "panache", "lsp" },
+        filetypes = { "quarto", "markdown", "rmarkdown", "mdsvex" },
+        root_markers = { ".panache.toml", "panache.toml", ".git" },
+        settings = {},
+      },
       r_language_server = {
         enabled = false,
         config = function()

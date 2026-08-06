@@ -12,3 +12,10 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.foldmethod = "manual" -- or "indent"
   end,
 })
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+  pattern = { "*.qmd", "*.md", "*.rmd", "*.svx", "*.svelte.md" },
+  callback = function()
+    vim.lsp.buf.format({ async = false })
+  end,
+})
