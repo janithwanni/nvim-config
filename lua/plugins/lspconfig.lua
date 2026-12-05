@@ -19,6 +19,22 @@ return {
           vim.lsp.enable("ruff")
         end,
       },
+      ty = {
+        enabled = true,
+        config = function()
+          -- Optional: Only required if you need to update the language server settings
+          vim.lsp.config("ty", {
+            settings = {
+              ty = {
+                -- ty language server settings go here
+              },
+            },
+          })
+
+          -- Required: Enable the language server
+          vim.lsp.enable("ty")
+        end,
+      },
       air = {
         enabled = true,
         config = function()
@@ -42,7 +58,7 @@ return {
         settings = {},
       },
       r_language_server = {
-        enabled = false,
+        enabled = true,
         config = function()
           require("lspconfig").r_language_server.setup({
             on_attach = function(client, _)

@@ -19,3 +19,5 @@ vim.wo.list = false -- extra option found online
 
 -- Global settings
 vim.opt.conceallevel = 0 -- Never conceal
+
+vim.opt.scroll = 20
