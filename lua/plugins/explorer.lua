@@ -1,10 +1,6 @@
--- disabling snacks explorer first
+-- snacks explorer is enabled (default LazyVim extra); oil stays on <leader>e
 return {
-  "folke/snacks.nvim",
-  priority = 2000,
-  opts = {
-    explorer = { enabled = false },
-  },
+  { "folke/snacks.nvim", priority = 2000, opts = {} },
   {
     "stevearc/oil.nvim",
     ---@module 'oil'

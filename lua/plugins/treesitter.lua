@@ -1,116 +1,49 @@
+-- Treesitter: LazyVim's own spec already installs missing parsers and starts
+-- highlighting on FileType. Do NOT override `config` here, or that behavior is
+-- lost. Extend the parser list and register the Quarto headings picker instead.
 return {
-  -- treesitter is a parser that reads the syntax tree and adds syntax highlighting to it.
   {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
-    run = ":TSUpdate",
-    config = function()
-      require("nvim-treesitter").setup({
-        auto_install = true,
-        ignore_install = {},
-        modules = {},
-        sync_install = true,
-        ensure_installed = {
-          "bash",
-          "html",
-          "javascript",
-          "json",
-          "lua",
-          "markdown",
-          -- "markdown_inline",
-          "python",
-          "r",
-          "svelte",
-          -- "query",
-          "regex",
-          "tsx",
-          "typescript",
-          "vim",
-          "yaml",
-        },
-        highlight = {
-          enable = true,
-          additional_vim_regex_highlighting = { "quarto" },
-          -- Increase timeout for complex files
-          timeout = 5000,
-          -- Force synchronous highlighting
-          sync_timeout = 1000,
-        },
-        -- Enable incremental selection for better parsing
-        incremental_selection = {
-          enable = true,
-        },
-      })
-      local pickers = require("telescope.pickers")
-      local finders = require("telescope.finders")
-      local conf = require("telescope.config").values
-      local actions = require("telescope.actions")
-      local action_state = require("telescope.actions.state")
+    init = function()
+      -- No dedicated tree-sitter parser exists for Quarto; parse .qmd/.Rmd with
+      -- the markdown parser so highlighting, folds, and otter injections work.
+      vim.treesitter.language.register("markdown", { "quarto", "rmarkdown" })
 
-      local function get_headings()
+      vim.api.nvim_create_user_command("QuartoHeadings", function()
         local bufnr = vim.api.nvim_get_current_buf()
-        local parser = vim.treesitter.get_parser(bufnr, "markdown")
-        if not parser then
-          return {}
+        local ok, parser = pcall(vim.treesitter.get_parser, bufnr, "markdown")
+        if not ok or not parser then
+          vim.notify("QuartoHeadings: markdown parser not available", vim.log.levels.WARN)
+          return
         end
 
         local tree = parser:parse()[1]
-        local root = tree:root()
-
-        local query = vim.treesitter.query.parse(
-          "markdown",
-          [[
-        (atx_heading) @heading
-      ]]
-        )
-
-        local results = {}
-
-        for id, node in query:iter_captures(root, bufnr, 0, -1) do
-          local text = vim.treesitter.get_node_text(node, bufnr)
+        local query = vim.treesitter.query.parse("markdown", [[(atx_heading) @heading]])
+        local items = {}
+        for _, node in query:iter_captures(tree:root(), bufnr, 0, -1) do
           local row, col = node:start()
-          table.insert(results, {
-            text = text,
-            lnum = row + 1,
-            col = col + 1,
-          })
+          items[#items + 1] = {
+            text = vim.treesitter.get_node_text(node, bufnr),
+            pos = { row + 1, col },
+            file = vim.api.nvim_buf_get_name(bufnr),
+          }
         end
 
-        return results
-      end
-
-      local function headings_picker()
-        local items = get_headings()
-
-        pickers
-          .new({}, {
-            prompt_title = "Quarto Headings",
-            finder = finders.new_table({
-              results = items,
-              entry_maker = function(entry)
-                return {
-                  value = entry,
-                  display = entry.text,
-                  ordinal = entry.text,
-                  lnum = entry.lnum,
-                  col = entry.col,
-                }
-              end,
-            }),
-            sorter = conf.generic_sorter({}),
-            attach_mappings = function(prompt_bufnr, map)
-              actions.select_default:replace(function()
-                local selection = action_state.get_selected_entry()
-                actions.close(prompt_bufnr)
-                vim.api.nvim_win_set_cursor(0, { selection.lnum, selection.col })
-              end)
-              return true
-            end,
-          })
-          :find()
-      end
-
-      vim.api.nvim_create_user_command("TelescopeQuartoHeadings", headings_picker, {})
+        require("snacks").picker.pick({
+          title = "Quarto Headings",
+          items = items,
+          format = "text",
+          confirm = function(picker, item)
+            picker:close()
+            vim.api.nvim_win_set_cursor(0, item.pos)
+          end,
+        })
+      end, {})
+    end,
+    opts = function(_, opts)
+      opts.ensure_installed = opts.ensure_installed or {}
+      vim.list_extend(opts.ensure_installed, { "r", "rnoweb", "svelte", "julia", "css", "scss", "latex" })
     end,
   },
 }

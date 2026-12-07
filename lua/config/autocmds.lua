@@ -6,16 +6,77 @@
 --
 -- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
 -- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
+-- Comment each line with its own language's comment syntax. A single visual
+-- selection can span prose (`<!-- -->`), R/Python chunks (`#`), and HTML chunks,
+-- so Neovim's built-in `gc` (one commentstring for the whole range) is wrong
+-- here. Fenced-code delimiters are left untouched so chunks stay intact.
+local function toggle_comment_lines(first, last)
+  local ok, parser = pcall(vim.treesitter.get_parser, 0, "", { error = false })
+  local function lang_at(row)
+    if not ok or not parser then
+      return nil
+    end
+    local text = vim.fn.getline(row + 1)
+    local col = (text:find("%S") or 1) - 1
+    local ok2, lang_tree = pcall(parser.language_for_range, parser, { row, col, row, col + 1 })
+    return ok2 and lang_tree and lang_tree:lang() or nil
+  end
+
+  local edited = false
+  for row = first, last do
+    local line = vim.fn.getline(row)
+    if line:match("%S") and not line:match("^%s*```") and not line:match("^%s*~~~") then
+      local indent, body = line:match("^(%s*)(.*)$")
+      local lang = lang_at(row - 1)
+      local hash = lang == "r" or lang == "python" or lang == "julia" or lang == "bash" or lang == "sh"
+      local new
+      if hash then
+        local stripped = body:match("^#%s?(.*)$")
+        new = stripped and (indent .. stripped) or (indent .. "# " .. body)
+      else
+        local inner = body:match("^<!%-%-%s?(.-)%s?%-%->$")
+        new = inner and (indent .. inner) or (indent .. "<!-- " .. body .. " -->")
+      end
+      if edited then
+        pcall(vim.cmd, "undojoin")
+      end
+      vim.api.nvim_buf_set_lines(0, row - 1, row, false, { new })
+      edited = true
+    end
+  end
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "quarto", "markdown" },
-  callback = function()
+  callback = function(args)
     vim.opt_local.foldmethod = "manual" -- or "indent"
+    vim.opt_local.spell = true
+
+    vim.keymap.set("n", "gcc", function()
+      local first = vim.fn.line(".")
+      toggle_comment_lines(first, first + vim.v.count1 - 1)
+      vim.api.nvim_win_set_cursor(0, { first, 0 })
+    end, { buffer = args.buf, desc = "Toggle comment line" })
+
+    vim.keymap.set("x", "gc", function()
+      local first = math.min(vim.fn.line("v"), vim.fn.line("."))
+      local last = math.max(vim.fn.line("v"), vim.fn.line("."))
+      vim.cmd("normal! \27")
+      toggle_comment_lines(first, last)
+      vim.api.nvim_win_set_cursor(0, { first, 0 })
+    end, { buffer = args.buf, desc = "Toggle comment lines by language" })
   end,
 })
 
-vim.api.nvim_create_autocmd("BufWritePre", {
-  pattern = { "*.qmd", "*.md", "*.rmd", "*.svx", "*.svelte.md" },
-  callback = function()
-    vim.lsp.buf.format({ async = false })
+-- R formatting is handled by conform/air for R files and by injected/air for
+-- Quarto chunks. r_language_server's whole-document formatter would otherwise
+-- run against .qmd files, so turn its formatting capabilities off.
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client and client.name == "r_language_server" then
+      client.server_capabilities.documentFormattingProvider = false
+      client.server_capabilities.documentRangeFormattingProvider = false
+    end
   end,
 })

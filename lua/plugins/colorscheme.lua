@@ -85,6 +85,22 @@ return {
         sidebars = "transparent",
         floats = "transparent",
       },
+      -- A softer, pastel-leaning syntax palette on top of tokyonight.
+      -- Keeping the background transparent means this stays subtle in the
+      -- terminal while still feeling a little more playful.
+      on_highlights = function(hl)
+        hl.Comment = { fg = "#b8a9c9", italic = true }
+        hl.String = { fg = "#ffd6a5" }
+        hl.Function = { fg = "#ffb3c6" }
+        hl.Keyword = { fg = "#cdb4db" }
+        hl.Type = { fg = "#b5ead7" }
+        hl.Constant = { fg = "#a2d2ff" }
+        hl.Identifier = { fg = "#fff1e6" }
+        hl.LineNr = { fg = "#6d597a" }
+        hl.CursorLineNr = { fg = "#ffb3c6", bold = true }
+        hl.Search = { fg = "#1e1e2e", bg = "#ffd6a5" }
+        hl.IncSearch = { fg = "#1e1e2e", bg = "#b5ead7" }
+      end,
     },
   },
 }

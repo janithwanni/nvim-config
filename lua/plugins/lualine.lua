@@ -6,17 +6,19 @@
 
 -- Default Theme Colors: Define a set of base colors for your theme
 local colors = {
-  BG = "#15181b", -- Dark background
-  FG = "#c5c4c4", -- Light foreground for contrast
-  YELLOW = "#e8b75f", -- Vibrant yellow
-  CYAN = "#00bcd4", -- Soft cyan
-  DARKBLUE = "#fb3e50", -- Deep blue
-  GREEN = "#00e676", -- Bright green
-  ORANGE = "#ff7733", -- Warm orange
-  VIOLET = "#7a3ba8", -- Strong violet
-  MAGENTA = "#d360aa", -- Deep magenta
-  BLUE = "#4f9cff", -- Light-medium blue
-  RED = "#ff3344", -- Strong red
+  BG = "#1e1e2e", -- Soft ink background
+  FG = "#f5e0dc", -- Warm cream foreground
+  YELLOW = "#f9e2af", -- Buttery yellow
+  CYAN = "#94e2d5", -- Mint cyan
+  DARKBLUE = "#f5a9b8", -- Pastel pink (normal mode)
+  GREEN = "#a6e3a1", -- Matcha green
+  ORANGE = "#fab387", -- Peach orange
+  VIOLET = "#cba6f7", -- Lavender violet
+  MAGENTA = "#f5c2e7", -- Bubblegum magenta
+  BLUE = "#89b4fa", -- Periwinkle blue
+  RED = "#f38ba8", -- Strawberry red
+  PINK = "#ffb3c6", -- Pixel pink
+  MINT = "#b5ead7", -- Pixel mint
 }
 
 -- Function to get the color associated with the current mode in Vim
@@ -217,7 +219,7 @@ local reversed_icon_sets = reverse_table(icon_sets_list)
 local function create_separator(side, use_mode_color)
   return {
     function()
-      return side == "left" and "" or "" -- Choose separator symbol based on side
+      return side == "left" and "▐" or "▌" -- Blocky pixel separator
     end,
     color = function()
       -- Set color based on mode or opposite color
@@ -500,8 +502,9 @@ ins_right({
 ins_right({
   function()
     local msg = "No Active Lsp"
-    local buf_ft = vim.api.nvim_buf_get_option(0, "filetype")
-    local clients = vim.lsp.get_active_clients()
+    local buf = vim.api.nvim_get_current_buf()
+    local buf_ft = vim.bo[buf].filetype
+    local clients = vim.lsp.get_clients({ bufnr = buf })
     if next(clients) == nil then
       return msg
     end
@@ -622,6 +625,17 @@ ins_right({
 })
 
 ins_right(create_separator("right"))
+
+ins_right({
+  function()
+    return "♥"
+  end,
+  color = {
+    fg = colors.PINK,
+    gui = "bold",
+  },
+  padding = { left = 1, right = 1 },
+})
 
 ins_right(create_mode_based_component("ctime", nil, colors.BG))
 

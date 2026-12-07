@@ -21,3 +21,31 @@ vim.wo.list = false -- extra option found online
 vim.opt.conceallevel = 0 -- Never conceal
 
 vim.opt.scroll = 20
+
+-- Rounded floating windows feel a little softer and match the dashboard art.
+pcall(function()
+  vim.o.winborder = "rounded"
+end)
+
+-- Project roots: LSP first, then common project markers, then cwd.
+-- Without this, R/Quarto projects without a .git dir resolve to $HOME or a
+-- parent directory, and pickers show the wrong tree.
+vim.g.root_spec = {
+  "lsp",
+  { ".git", "lua" },
+  {
+    "pyproject.toml",
+    "DESCRIPTION",
+    "renv.lock",
+    "*.Rproj",
+    "_quarto.yml",
+    "quarto.toml",
+    "package.json",
+    "Project.toml",
+  },
+  "cwd",
+}
+
+-- Snacks' experimental LSP words feature binds buffer-local `]]`/`[[`,
+-- shadowing the heading jumps in lua/config/keymaps.lua.
+vim.g.snacks_words = false

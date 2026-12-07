@@ -9,7 +9,7 @@ return {
     require("bufferline").setup({
       options = {
         indicator = {
-          icon = "▎",
+          icon = "▌",
           style = "icon",
         },
 
@@ -27,6 +27,10 @@ return {
       highlights = {
         buffer_selected = {
           bold = true,
+          fg = "#ffb3c6",
+        },
+        indicator_selected = {
+          fg = "#ffb3c6",
         },
       },
     })

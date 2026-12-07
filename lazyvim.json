@@ -1,8 +1,9 @@
 {
   "extras": [
-
+    "lazyvim.plugins.extras.test.core",
+    "lazyvim.plugins.extras.dap.core"
   ],
-  "install_version": 8,
+  "install_version": 16,
   "news": {
     "NEWS.md": "11866"
   },

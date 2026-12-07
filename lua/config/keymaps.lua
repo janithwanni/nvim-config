@@ -16,35 +16,58 @@ end
 vim.keymap.set("n", "<leader>rn", next_r_chunk, { desc = "Next R chunk" })
 vim.keymap.set("n", "<leader>rp", prev_r_chunk, { desc = "Previous R chunk" })
 
-vim.keymap.set("n", "<leader>e", require("oil").open_float, { desc = "Open Oil File Explorer" })
-vim.keymap.set("n", "<leader>eq", require("oil").close, { desc = "Open Oil File Explorer" })
+vim.keymap.set("n", "<leader>e", require("oil").open_float, { desc = "Oil file explorer" })
+vim.keymap.set("n", "<leader>eq", require("oil").close, { desc = "Close Oil file explorer" })
 
 -- vim.keymap.set("n", "jj", "4j", { noremap = true, silent = true })
 -- vim.keymap.set("n", "kk", "4k", { noremap = true, silent = true })
 
+local function jump_heading(back)
+  vim.cmd(back and [[silent! ?^#\+\s?]] or [[silent! /^#\+\s]])
+end
+
 vim.keymap.set("n", "]]", function()
-  vim.cmd([[silent! /^#\+\s]])
+  jump_heading(false)
 end, { desc = "Next heading" })
 
 vim.keymap.set("n", "[[", function()
-  vim.cmd([[silent! ?^#\+\s?]])
+  jump_heading(true)
 end, { desc = "Previous heading" })
 
-vim.keymap.set("n", "<leader>tt", "<cmd>Trouble todo toggle filter = {tag = {TODO}, buf = 0}<cr>", {
-  desc = "TODOs in current buffer",
+-- LazyVim attaches buffer-local `]]`/`[[` = next/prev LSP reference, which
+-- shadows the heading jumps above. Install buffer-local heading maps after
+-- LSP attach (scheduled, so they run after LazyVim's own on_attach maps).
+local function override_lsp_ref_maps(bufnr)
+  if not vim.api.nvim_buf_is_valid(bufnr) then
+    return
+  end
+  pcall(vim.keymap.del, "n", "]]", { buffer = bufnr })
+  pcall(vim.keymap.del, "n", "[[", { buffer = bufnr })
+  vim.keymap.set("n", "]]", function()
+    jump_heading(false)
+  end, { buffer = bufnr, desc = "Next heading" })
+  vim.keymap.set("n", "[[", function()
+    jump_heading(true)
+  end, { buffer = bufnr, desc = "Previous heading" })
+end
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    vim.schedule(function()
+      override_lsp_ref_maps(args.buf)
+    end)
+  end,
 })
 
-vim.keymap.set("n", "<leader>qh", "<cmd>TelescopeQuartoHeadings<cr>", { desc = "Quarto headings" })
+-- Buffers that attached before `LspAttach` above was registered.
+override_lsp_ref_maps(vim.api.nvim_get_current_buf())
+
+vim.keymap.set("n", "<leader>qh", "<cmd>QuartoHeadings<cr>", { desc = "Quarto headings" })
 
 vim.keymap.set("n", "<leader>z", "<cmd>ZenMode<cr>", { desc = "Zen Mode" })
 
 vim.keymap.set("n", "<leader>fb", function()
-  require("telescope.builtin").buffers({
-    sort_lastused = true,
-    ignore_current_buffer = true,
-    layout_config = { width = 0.5, height = 0.4 },
-    previewer = false,
-  })
+  require("snacks").picker.buffers({ sort_lastused = true })
 end, { desc = "Find buffers (quick)" })
 
 -- LEAP
