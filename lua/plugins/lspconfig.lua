@@ -15,8 +15,18 @@ return {
       panache = {
         enabled = true,
         cmd = { "panache", "lsp" },
-        filetypes = { "quarto", "markdown", "rmarkdown", "mdsvex" },
-        root_markers = { ".panache.toml", "panache.toml", ".git" },
+        -- Upstream also matches `rmd`; keep it here for the same reason as the
+        -- treesitter registration (filetype remaps are a best-effort fix).
+        filetypes = { "markdown", "quarto", "rmarkdown", "rmd", "mdsvex" },
+        -- Project markers from the nvim-lspconfig defaults, which the previous
+        -- override dropped, plus the Panache-specific config files.
+        root_markers = { ".panache.toml", "panache.toml", "_quarto.yml", "_bookdown.yml", ".git" },
+        on_init = function(client)
+          -- panache 3.2.0 panics when a foldingRange request is still pending
+          -- during shutdown ("unexpected message during shutdown"). LazyVim's
+          -- fold hook would request exactly that, so drop the capability.
+          client.server_capabilities.foldingRangeProvider = nil
+        end,
       },
       r_language_server = {
         enabled = true,

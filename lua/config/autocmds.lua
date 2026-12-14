@@ -6,6 +6,14 @@
 --
 -- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
 -- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
+-- `.Rmd`/`.rmd` are detected as the `rmd` filetype, which has no tree-sitter
+-- parser, ftplugin, or autocmd coverage in this config (they would silently
+-- lose highlighting and chunk tooling). Quarto is the right fit: same Pandoc
+-- constructs, and `quarto` is registered to the markdown parser below.
+-- This runs before the first buffer is read (LazyVim loads config.autocmds ahead
+-- of file arguments), so `nvim file.Rmd` is detected as Quarto from the start.
+vim.filetype.add({ extension = { Rmd = "quarto", rmd = "quarto" } })
+
 -- Comment each line with its own language's comment syntax. A single visual
 -- selection can span prose (`<!-- -->`), R/Python chunks (`#`), and HTML chunks,
 -- so Neovim's built-in `gc` (one commentstring for the whole range) is wrong
@@ -47,10 +55,27 @@ local function toggle_comment_lines(first, last)
 end
 
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "quarto", "markdown" },
+  pattern = { "quarto", "rmarkdown", "rmd", "markdown" },
   callback = function(args)
     vim.opt_local.foldmethod = "manual" -- or "indent"
     vim.opt_local.spell = true
+
+    -- Prose is HTML-commented; language chunks are handled per line by
+    -- toggle_comment_lines (and by ts-comments), so the buffer-wide fallback
+    -- should match prose rather than the last chunk language.
+    if args.match ~= "markdown" then
+      vim.bo[args.buf].commentstring = "<!-- %s -->"
+    end
+
+    -- Prose, not code: no ticking relative numbers in the gutter, and wrapped
+    -- paragraphs keep their indent so the eye can find the continuation line.
+    vim.opt_local.relativenumber = false
+    vim.opt_local.number = true
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+    vim.opt_local.showbreak = "  "
+    vim.opt_local.list = false
 
     vim.keymap.set("n", "gcc", function()
       local first = vim.fn.line(".")

@@ -8,7 +8,9 @@ return {
     init = function()
       -- No dedicated tree-sitter parser exists for Quarto; parse .qmd/.Rmd with
       -- the markdown parser so highlighting, folds, and otter injections work.
-      vim.treesitter.language.register("markdown", { "quarto", "rmarkdown" })
+      -- `rmd` is kept as a fallback for buffers whose filetype is set by other
+      -- tooling (the filetype itself is remapped to quarto in config/autocmds).
+      vim.treesitter.language.register("markdown", { "quarto", "rmarkdown", "rmd" })
 
       vim.api.nvim_create_user_command("QuartoHeadings", function()
         local bufnr = vim.api.nvim_get_current_buf()

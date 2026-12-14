@@ -6,6 +6,7 @@ return {
   cmd = {
     "WorkspacesAdd",
     "WorkspacesAddDir",
+    "WorkspacesAddTree",
     "WorkspacesRemove",
     "WorkspacesRemoveDir",
     "WorkspacesRename",
@@ -16,6 +17,7 @@ return {
   },
   init = function()
     require("config.multiworkspaces").setup()
+    require("config.workspaces").setup()
   end,
   keys = {
     {
@@ -68,7 +70,16 @@ return {
       end,
       desc = "Switch workspace",
     },
-    { "<leader>fW", "<cmd>WorkspacesAdd<cr>", desc = "Add current folder as workspace" },
+    {
+      "<leader>fW",
+      function()
+        require("lazy").load({ plugins = { "workspaces.nvim" } })
+        local ok, util = pcall(require, "lazyvim.util")
+        local root = (ok and util.root()) or vim.fn.getcwd()
+        require("config.workspaces").add_dir(root)
+      end,
+      desc = "Add project root as workspace",
+    },
   },
   opts = {
     sort = true,
@@ -79,35 +90,25 @@ return {
       -- Save the workspace we are leaving before changing directory.
       open_pre = {
         function()
+          local multi = require("config.multiworkspaces")
           -- Save a multi-root group before leaving it, then clear the marker so
           -- the normal single-root persistence hook takes over.
-          pcall(function()
-            require("config.multiworkspaces").save_active()
-          end)
+          local was_multi = vim.g.mw_active ~= nil
+          multi.save_active()
           vim.g.mw_active = nil
 
-          pcall(function()
-            require("lazy").load({ plugins = { "persistence.nvim" } })
-          end)
-          local ok, persistence = pcall(require, "persistence")
-          if not ok then
-            return
+          -- Only a single-folder workspace has a persistence.nvim session to
+          -- save. Saving while a group is active would store the group's
+          -- buffers as its primary folder's session.
+          if not was_multi then
+            require("config.workspaces").save_session_for_cwd()
           end
-          if not persistence.active() then
-            pcall(persistence.setup, {})
-          end
-          pcall(persistence.save)
         end,
       },
       -- After changing directory, restore that workspace's session.
       open = {
         function()
-          pcall(function()
-            require("lazy").load({ plugins = { "persistence.nvim" } })
-          end)
-          local ok, persistence = pcall(require, "persistence")
-          if ok and vim.fn.filereadable(persistence.current()) == 1 then
-            pcall(persistence.load)
+          if require("config.workspaces").load_session_for_cwd() then
             return
           end
 
@@ -131,6 +132,9 @@ return {
     local first_run = vim.fn.filereadable(datafile) == 0
 
     workspaces.setup(opts)
+
+    -- Replace the plugin's directory commands after it has defined them.
+    require("config.workspaces").setup_dir_commands()
 
     if not first_run then
       return

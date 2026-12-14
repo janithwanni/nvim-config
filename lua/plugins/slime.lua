@@ -2,62 +2,42 @@ return {
   "jpalardy/vim-slime",
   keys = {
     { "<leader>rc", "<cmd>SlimeConfig<cr>", desc = "Slime Config" },
-    { "<leader>rr", "<Plug>SlimeSendCell", desc = "Slime send cell" },
-    { "<leader>rs", "<Plug>SlimeRegionSend", mode = "v", desc = "Slime Send Region" },
     {
       "<leader>rr",
       function()
-        vim.cmd("silent! call search('^```{r}', 'cw')")
-        vim.fn["slime#send_cell"]()
-        vim.cmd([[
-          let line = search('^```{r}', 'eW')
-          let line = line ? line+1 : line("$")
-          call cursor(line, 0)
-        ]])
+        require("config.chunks").send()
       end,
-      desc = "Slime send cell",
+      desc = "Send chunk under cursor",
     },
+    {
+      "<leader>ra",
+      function()
+        require("config.chunks").send_all()
+      end,
+      desc = "Send all chunks",
+    },
+    {
+      "<leader>ri",
+      function()
+        require("config.chunks").insert()
+      end,
+      desc = "Insert chunk",
+    },
+    { "<leader>rs", "<Plug>SlimeRegionSend", mode = "v", desc = "Slime Send Region" },
   },
   init = function()
     vim.api.nvim_create_autocmd("FileType", {
-      pattern = "markdown",
+      -- Any of these buffers can hold fenced chunks; the tree-sitter helpers in
+      -- config.chunks handle language and fence style, so a plain fence is the
+      -- right cell delimiter for :SlimeSendCell as well.
+      pattern = { "markdown", "quarto", "rmarkdown", "rmd" },
       callback = function()
-        vim.b.slime_cell_delimiter = "```{r}"
-        vim.g.slime_cell_delimiter = "```{r}"
-
-        vim.b.slime_get_cell = function()
-          local pos = vim.api.nvim_win_get_cursor(0)
-          local line = pos[1]
-          local content = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-
-          local start_line = line
-          while start_line > 1 and not content[start_line]:match("^```%w*%s*$") do
-            start_line = start_line - 1
-          end
-
-          local end_line = line
-          while end_line < #content and not content[end_line]:match("^```%s*$") do
-            end_line = end_line + 1
-          end
-
-          if start_line < end_line then
-            local lang = content[start_line]:match("^```(%w+)")
-
-            local code_lines = {}
-            for i = start_line + 1, end_line - 1 do
-              table.insert(code_lines, content[i])
-            end
-
-            return table.concat(code_lines, "\n")
-          end
-          return ""
-        end
+        vim.b.slime_cell_delimiter = "```"
       end,
     })
     vim.g.slime_target = "kitty"
     vim.g.slime_no_mappings = 1
-    -- vim.g.slime_cell_delimiter = "^```{\\?\\a\\+}\\?$"
-    vim.g.slime_python_ipython = 1 -- TODO: what does this do?
+    vim.g.slime_python_ipython = 1 -- send Python code as IPython cells
     vim.g.slime_bracketed_paste = 0 -- let the target kitty deal with bracketed paste
   end,
   config = function()

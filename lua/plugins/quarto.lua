@@ -6,11 +6,11 @@ return {
       "jmbuhr/otter.nvim",
       "nvim-treesitter/nvim-treesitter",
     },
-    ft = { "quarto", "rmarkdown" },
+    ft = { "quarto", "rmarkdown", "rmd" },
     keys = {
-      { "<leader>qp", "<cmd>QuartoPreview<cr>", desc = "Quarto preview", ft = { "quarto", "rmarkdown" } },
-      { "<leader>qP", "<cmd>QuartoClosePreview<cr>", desc = "Quarto close preview", ft = { "quarto", "rmarkdown" } },
-      { "<leader>qa", "<cmd>QuartoActivate<cr>", desc = "Quarto activate", ft = { "quarto", "rmarkdown" } },
+      { "<leader>qp", "<cmd>QuartoPreview<cr>", desc = "Quarto preview", ft = { "quarto", "rmarkdown", "rmd" } },
+      { "<leader>qP", "<cmd>QuartoClosePreview<cr>", desc = "Quarto close preview", ft = { "quarto", "rmarkdown", "rmd" } },
+      { "<leader>qa", "<cmd>QuartoActivate<cr>", desc = "Quarto activate", ft = { "quarto", "rmarkdown", "rmd" } },
     },
     config = function()
       require("quarto").setup({
@@ -46,7 +46,7 @@ return {
             return
           end
           local ft = vim.bo[buf].filetype
-          if ft ~= "quarto" and ft ~= "rmarkdown" then
+          if ft ~= "quarto" and ft ~= "rmarkdown" and ft ~= "rmd" then
             return
           end
           vim.api.nvim_buf_call(buf, function()

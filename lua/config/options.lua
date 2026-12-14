@@ -22,6 +22,12 @@ vim.opt.conceallevel = 0 -- Never conceal
 
 vim.opt.scroll = 20
 
+-- Prose comfort. Wrapped paragraphs keep their indent (so a continuation line
+-- is obviously a continuation), and a long soft-wrapped paragraph scrolls by
+-- screen line rather than jumping a whole block at a time.
+vim.opt.breakindent = true
+vim.opt.smoothscroll = true
+
 -- Rounded floating windows feel a little softer and match the dashboard art.
 pcall(function()
   vim.o.winborder = "rounded"

@@ -1,20 +1,18 @@
 -- Keymaps are automatically loaded on the VeryLazy event
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
--- Function to jump to next R code chunk
-
-local function next_r_chunk()
-  vim.fn.search("^```{r", "W")
+-- Jump between code chunks of any language (``` or ~~~ fences) using the
+-- tree-sitter helpers in config/chunks.lua.
+local function chunks()
+  return require("config.chunks")
 end
 
--- Function to jump to previous R code chunk
-local function prev_r_chunk()
-  vim.fn.search("^```{r", "Wb")
-end
-
--- Alternative: more explicit keybindings
-vim.keymap.set("n", "<leader>rn", next_r_chunk, { desc = "Next R chunk" })
-vim.keymap.set("n", "<leader>rp", prev_r_chunk, { desc = "Previous R chunk" })
+vim.keymap.set("n", "<leader>rn", function()
+  chunks().next(vim.v.count1)
+end, { desc = "Next chunk" })
+vim.keymap.set("n", "<leader>rp", function()
+  chunks().prev(vim.v.count1)
+end, { desc = "Previous chunk" })
 
 vim.keymap.set("n", "<leader>e", require("oil").open_float, { desc = "Oil file explorer" })
 vim.keymap.set("n", "<leader>eq", require("oil").close, { desc = "Close Oil file explorer" })
@@ -100,3 +98,6 @@ vim.keymap.set({ "x", "o" }, "an", function()
     opts = require("leap.user").with_traversal_keys("n", "N"),
   })
 end)
+
+-- Passive navigation coach: corner tips + <leader>j jump card.
+require("navcoach").setup()
