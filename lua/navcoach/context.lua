@@ -152,6 +152,9 @@ function M.targets()
 
   rows[#rows + 1] = { key = "s", label = "leap on screen", target = "type 2 characters" }
   rows[#rows + 1] = { key = "<C-d>", label = "half page down", target = "<C-u> up · zz centre" }
+  -- Left-hand reading keys (lua/config/keymaps.lua).
+  rows[#rows + 1] = { key = "<C-g>", label = "next paragraph", target = "centred · <C-t> up" }
+  rows[#rows + 1] = { key = "<C-f>", label = "page down", target = "<C-b> up (left hand)" }
 
   return rows
 end
@@ -195,6 +198,10 @@ function M.paragraph_rows(key, count, l1, l2)
   rows[#rows + 1] = {
     key = tostring(count) .. key,
     text = string.format("same distance in 2 keys"),
+  }
+  rows[#rows + 1] = {
+    key = key == "}" and "<C-g>" or "<C-t>",
+    text = "paragraph + centre, left hand only",
   }
   rows[#rows + 1] = { key = "s", text = "leap anywhere on screen" }
   return rows
@@ -247,7 +254,8 @@ function M.mouse_rows(key, count)
   return {
     { text = string.format("mouse wheel × %d (%s)", count, down and "down" or "up") },
     { key = "<C-d>", text = down and "half page down" or "half page up (<C-u>)" },
-    { key = down and "}" or "{", text = "one paragraph" },
+    { key = down and "<C-g>" or "<C-t>", text = "one paragraph, centred (left hand)" },
+    { key = down and "<C-f>" or "<C-b>", text = "whole page (left hand)" },
     { key = "s", text = "leap straight to what you see" },
   }
 end

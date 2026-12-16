@@ -83,6 +83,7 @@ feed("}}}}}")
 check(tip() ~= nil, "paragraph tip exists", tip_text())
 check(tip_text():find("} × 5", 1, true) ~= nil, "paragraph count in tip", tip_text())
 check(tip_text():find("heading", 1, true) ~= nil, "paragraph tip mentions a heading", tip_text())
+check(tip_text():find("<C-g>", 1, true) ~= nil, "paragraph tip mentions left-hand C-g", tip_text())
 
 -- 2. vertical repeats produce a j/k tip
 tracker._reset()
@@ -132,6 +133,11 @@ for _, row in ipairs(targets) do
 end
 check(keys["]]"] and keys["]]"].line == 5, "targets: next heading line", keys["]]"] and keys["]]"].line)
 check(keys["]c"] and keys["]c"].line == 7, "targets: next chunk line", keys["]c"] and keys["]c"].line)
+check(keys["<C-g>"] ~= nil, "targets: left-hand paragraph row")
+check(keys["<C-f>"] ~= nil, "targets: left-hand page row")
+local wheel_down = context.mouse_rows("<ScrollWheelDown>", 3)
+check(wheel_down[3].key == "<C-g>" and wheel_down[4].key == "<C-f>", "mouse tip offers left-hand keys")
+check(context.mouse_rows("<ScrollWheelUp>", 3)[3].key == "<C-t>", "mouse-up tip offers C-t")
 
 -- 6. ]c mapping installed by setup()
 require("navcoach").setup()

@@ -6,6 +6,9 @@ works to use it — read the first two sections, then use the cheat sheets.
 
 > **Leader key:** everywhere below, `<leader>` means the **Space** bar.
 > So `<leader>ff` = press `Space`, then `f`, then `f`.
+>
+> **Forgot a key?** Press `<leader>sk` and type what you want to do (see
+> [Finding keys you forgot](#finding-keys-you-forgot)).
 
 ---
 
@@ -64,6 +67,10 @@ The completion engine is **blink.cmp**. It suggests words from:
 | `Ctrl-y` | accept the selected suggestion |
 | `Ctrl-e` | close the menu |
 
+While you move through the list, the **documentation** for the selected item
+(signature, docstring) opens next to the menu after a short pause, like in
+VS Code.
+
 **Try it:** open a Python file and type `pri` — you should see `print`.
 In an R file, type `mea` inside a chunk — you should see `mean`.
 
@@ -94,6 +101,30 @@ They are provided by language servers installed through Mason.
 | `[d` / `]d` | jump to previous / next error or warning |
 | `<leader>xx` | open a list of all diagnostics (Trouble) |
 | `<leader>cl` | show LSP information |
+| `<leader>cp` | **peek** the definition in a floating window (you stay where you are) |
+| `<leader>cP` | peek all references in a floating window |
+| `<leader>uU` | turn the "N usages" counts on/off |
+
+### Peek and usage counts
+
+`<leader>cp` opens the definition in a floating window: a preview on the left,
+a list of matches on the right. Read it, edit it in place, or press `Enter` on
+a match to go there for real. `q` or `Esc` closes it and you are back where
+you were. `<leader>cP` does the same for every place the symbol is used.
+
+Above each function, method and class you will see a dimmed line such as
+`󰌹 3 usages`. That is how many places in the project use it (the
+definition itself is not counted). It comes from the language server, so it
+may say `loading...` for a moment after you open a file. Counts are hidden in
+Markdown and Quarto prose. Toggle them with `<leader>uU`.
+
+### Scrollbar
+
+The thin bar on the right edge of a window (when the file is longer than the
+window) is a **scrollbar with marks**: it
+shows where you are in the file, plus coloured ticks for errors/warnings, git
+changes, and search matches. Glance at it to see whether a file has problems
+further down.
 
 ### Error messages and fixes
 
@@ -109,6 +140,12 @@ Errors and warnings are underlined. Put the cursor on one and:
 Files are formatted **automatically when you save** (Python: Ruff, R: Air,
 Quarto/Markdown: injected formatters). You can also format manually with
 `<leader>cf`.
+
+### Colour swatches
+
+Hex colour codes such as `#ff8800` or `#f80` are shown with that colour as
+their background, in any file type, so you can see the colour without leaving
+the editor.
 
 ---
 
@@ -142,9 +179,14 @@ own folder as the root.
 | `<leader>E` | open the file explorer (Snacks) |
 | `<leader>e` | open the Oil file explorer as a floating window |
 | `<leader>eq` | close the Oil explorer |
+| `<leader>cs` | toggle the outline (functions, classes, headings in this file) |
 
 In the file explorer: `Enter` opens, `-` goes to the parent folder, and normal
 Vim keys work for navigation.
+
+The status line also shows a **breadcrumb** (for example
+`M.setup › create_user_command`): the function or class the cursor is in. It
+appears in files that have a language server and hides in narrow windows.
 
 ### Workspaces: one Neovim, many projects
 
@@ -163,6 +205,18 @@ restores that workspace's open files, tabs, and window layout.
 | `:WorkspacesRemove name` | remove a workspace from the list |
 | `:WorkspacesRename old new` | rename a workspace |
 | `:WorkspacesClear` | empty the workspace list (saved sessions are kept) |
+
+### Reopening where you left off
+
+Run `nvim` with **no file names** inside a project folder and Neovim reopens
+that folder's last session: the same files, tabs, splits and cursor positions,
+like an IDE reopening its last workspace. The session is saved automatically
+when you quit.
+
+- If the folder has no saved session yet, you get the dashboard as usual.
+- `nvim some-file.py` opens just that file and does not restore anything.
+- Your home folder (`~`) is never restored, because it is not a project.
+- To start fresh once, run `NVIM_NO_RESTORE=1 nvim`.
 
 How switching behaves:
 
@@ -311,6 +365,25 @@ Neotest keys above.
 
 ## 8. Other useful keys
 
+### Finding keys you forgot
+
+You do not have to memorise this guide. Neovim can show you the keys itself.
+
+| Keys | What it does |
+|---|---|
+| `<leader>sk` | **search every keymap**: type a word such as `paragraph`, `outline` or `rename`, then `Enter` runs it |
+| `<leader>?` | show the keys for the current file, including ones only some files have (code, markdown chunks) |
+| `<leader>sC` | search every `:` command |
+| `<leader>sh` | search Neovim's built-in help (try `scroll` or `motion`) |
+| `<leader>s"` | show what is stored in each register (copies, deletes, macros) |
+
+**Wait and look:** press `<leader>` and pause. After a moment a popup lists every
+key that can come next, grouped by topic (`s` search, `c` code, `g` git, ...).
+Press a letter to open a group, `Backspace` to go back, `Esc` to cancel. The same
+popup appears after `g`, `z`, `]`, `[` and `"`.
+
+### More keys
+
 | Keys | What it does |
 |---|---|
 | `<leader>gg` | open Lazygit (requires being inside a git repository) |
@@ -323,6 +396,35 @@ Neotest keys above.
 | `gs` | Leap "visit": jump somewhere, do something, jump back |
 | `gcc` | toggle comment on the current line |
 | `gc` (visual) | toggle comment on the selection |
+| `<leader>sy` | clipboard (yank) history: pick anything you copied earlier and paste it |
+
+### Surround: quotes, brackets and tags
+
+Add, change or remove the pair of characters **around** some text. All the keys
+start with `gz` (`gs` is taken by Leap).
+
+| Keys | What it does | Example |
+|---|---|---|
+| `gza` + motion + char | add a pair around the motion | on `word`, `gzaiw"` → `"word"` |
+| select, then `gza` + char | wrap the selection | select `a, b`, `gza)` → `(a, b)` |
+| `gzd` + char | delete the surrounding pair | inside `"word"`, `gzd"` → `word` |
+| `gzr` + old + new | replace the pair | inside `'word'`, `gzr'"` → `"word"` |
+| `gzf` / `gzF` | jump to the next / previous surrounding char | |
+| `gzh` + char | briefly highlight the surrounding pair | |
+
+`(`, `[`, `{` add spaces inside (`( word )`); `)`, `]`, `}` do not (`(word)`).
+`t` means an HTML tag: `gzaiwt` asks for the tag name.
+
+### Clipboard history
+
+Everything you yank (copy) or delete goes into a history, including text
+copied from other apps. That means you can paste something you copied a few
+copies ago:
+
+- `<leader>sy` opens the history in a picker; `Enter` pastes the selected entry.
+- Right after pasting with `p`, press `[y` repeatedly to swap the pasted text
+  for older entries in the history (`]y` goes back towards newer ones).
+- `]p` / `[p` paste on the line below / above, matching the current indent.
 
 ### Git
 
@@ -333,10 +435,57 @@ For hunk-level work from the editor: `<leader>ghs` stage hunk, `<leader>ghr`
 reset hunk, `<leader>ghp` preview hunk, `<leader>ghd` diff this file,
 `<leader>ghb` blame line, and `]h` / `[h` jump between hunks.
 
+### Merge conflicts
+
+When a merge or rebase stops with a conflict, open the file: each conflict is
+coloured (your version in one colour, the incoming one in another). Put the
+cursor inside a conflict and press:
+
+| Keys | What it does |
+|---|---|
+| `co` | keep **o**urs (your current branch) |
+| `ct` | keep **t**heirs (the incoming branch) |
+| `cb` | keep **b**oth |
+| `c0` | keep neither (delete the whole conflict) |
+| `]x` / `[x` | jump to the next / previous conflict |
+| `<leader>gx` | list every conflict in the project (quickfix list) |
+
+These keys only exist in files that contain a conflict; everywhere else `c`
+works as usual. When no conflicts are left, save, then stage and continue in
+Lazygit (`<leader>gg`).
+
+### Reviewing changes
+
+Use these to review a whole set of changes instead of one hunk at a time. Each
+one opens a new tab with a file list on the left and a side-by-side diff on the
+right. `<tab>` / `<s-tab>` move to the next/previous file, and `q` closes the
+review.
+
+| Keys | What it does |
+|---|---|
+| `<leader>gv` | review all uncommitted changes, including edits made by pi |
+| `<leader>gV` | review the current branch against `origin` (like a pull request) |
+| `<leader>gH` | history of the current file: each commit shown as a diff |
+| `<leader>gR` | history of the whole repository |
+| `<leader>gd` | quick list of every changed hunk (picker) |
+
+A typical loop after pi (or you) has changed code: `<leader>gv` → step through
+the files → close with `q` → stage/commit in `<leader>gg`.
+
 ### Leap in one sentence
 
 Press `s`, then type the first two characters of where you want to go; labels
 appear on screen — press the label. It is much faster than scrolling.
+
+### Reading with just the left hand
+
+| Keys | What it does |
+|---|---|
+| `Ctrl-g` / `Ctrl-t` | next / previous paragraph, then centre the screen on it (`3 Ctrl-g` skips 3) |
+| `Ctrl-f` / `Ctrl-b` | page down / up |
+| `Ctrl-d` / `Ctrl-e` | half page down / nudge one line down |
+| `<leader>vt` / `vc` / `vb` | cursor to top / centre / bottom of the screen |
+| `s` + 2 chars | leap to anything visible |
 
 ---
 
@@ -362,6 +511,9 @@ appear on screen — press the label. It is much faster than scrolling.
     ├── pi.lua                   -- pi floating terminal + context bridge
     ├── dashboard.lua            -- pastel pixel-art dashboard + theme accents
     ├── explorer.lua             -- file explorers (Oil + Snacks)
+    ├── review.lua               -- diffview + merge-conflict buttons
+    ├── ide.lua                  -- surround/yank keys, usage counts, peek, scrollbar
+    ├── session.lua              -- reopen the last session on plain `nvim`
     └── ...
 ```
 
@@ -385,6 +537,8 @@ If you do, keep a backup and run `:checkhealth` afterwards.
 | Lost unsaved edits after switching | Sessions do not store unsaved text — work with `:wa` or save before switching |
 | Multi-root group missing from picker | Run `:MWList`; create it with `:MWAdd name path1 path2` |
 | Group opens in the wrong folder | `:MWCd <folder>` to switch within the group, or `:MWRemoveRoot` the stale primary |
+| `nvim` reopened old files I didn't want | Close them and quit (the new layout is saved), or start once with `NVIM_NO_RESTORE=1 nvim` |
+| No "N usages" above functions | Needs a language server that supports references; `<leader>cl` to check; toggle with `<leader>uU` |
 | Plugin errors after an update | `:Lazy sync`, then `:checkhealth` |
 | Something is very broken | Quit Neovim, run `:Lazy restore` (needs the lock file), or ask a teammate |
 | See recent errors | `:messages` |
@@ -425,5 +579,10 @@ Work through this on your first day:
 - [ ] Use `<leader>ff` and `<leader>sg` to find a file and a word.
 - [ ] Open `<leader>gg` in a git repository and stage a file.
 - [ ] Press `s` and leap to a word on screen.
+- [ ] Put the cursor on a word and press `gzaiw"` to wrap it in quotes, then `gzd"` to remove them.
+- [ ] Yank three different lines, then use `<leader>sy` to paste the first one.
+- [ ] On a function call, press `<leader>cp` to peek at its definition, then `q`.
+- [ ] Press `<leader>sk`, type `outline`, and open the outline from the list.
+- [ ] Quit Neovim inside a project, run `nvim` again, and check your files came back.
 
 If any of these do not work, check `:messages` and `:LspInfo` first, then ask.

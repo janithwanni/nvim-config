@@ -93,6 +93,50 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- otter.nvim's in-process LSP (the Quarto chunk proxy) breaks the RPC contract:
+-- its `request` returns nothing instead of `success, request_id`, and its
+-- reply arrives later. Neovim then reports the request as never sent, so the
+-- Snacks LSP pickers (gd, gr, symbols, ...) stop waiting and finish early, and
+-- otter's late reply raises "Finder yielded after done". Wrap it so each
+-- request returns an id, signals completion once, and replies only once
+-- (buf_request can reply per chunk server). Remove once otter fixes it upstream.
+local function patch_otter_rpc(client)
+  if not client or not client.name:match("^otter%-ls") or client._otter_rpc_patched then
+    return
+  end
+  client._otter_rpc_patched = true
+  local rpc = client.rpc
+  local request = rpc.request
+  local next_id = 0
+  rpc.request = function(method, params, handler, notify_reply_callback)
+    next_id = next_id + 1
+    local id = next_id
+    local replied = false
+    request(method, params, function(err, result)
+      if replied then
+        return
+      end
+      replied = true
+      if notify_reply_callback then
+        notify_reply_callback(id)
+      end
+      if handler then
+        handler(err, result, id)
+      end
+    end)
+    return true, id
+  end
+end
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(args)
+    patch_otter_rpc(vim.lsp.get_client_by_id(args.data.client_id))
+  end,
+})
+for _, client in ipairs(vim.lsp.get_clients()) do
+  patch_otter_rpc(client)
+end
+
 -- R formatting is handled by conform/air for R files and by injected/air for
 -- Quarto chunks. r_language_server's whole-document formatter would otherwise
 -- run against .qmd files, so turn its formatting capabilities off.

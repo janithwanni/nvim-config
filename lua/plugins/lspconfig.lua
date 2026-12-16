@@ -30,6 +30,13 @@ return {
       },
       r_language_server = {
         enabled = true,
+        -- Plain R files only. The upstream default also attaches it to whole
+        -- Quarto/R Markdown documents, where it lints the prose as R (every R
+        -- warning then shows twice, next to otter's), its requests on the .qmd
+        -- never complete (stalling LSP pickers), and it answers some with
+        -- "key not found" errors. R chunks still get this server through
+        -- otter's hidden `*.otter.R` buffer (lua/plugins/quarto.lua).
+        filetypes = { "r" },
         -- nvim-lspconfig defaults to .git-or-$HOME, which breaks multi-folder
         -- R projects; prefer R/Quarto project markers. vim.fs.root() only
         -- matches exact names, so search with a matcher to support *.Rproj.

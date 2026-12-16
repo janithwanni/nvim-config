@@ -68,6 +68,20 @@ vim.keymap.set("n", "<leader>fb", function()
   require("snacks").picker.buffers({ sort_lastused = true })
 end, { desc = "Find buffers (quick)" })
 
+-- One-handed (left hand) reading.
+-- Paragraph jumps: t sits above g, so <C-t> goes up and <C-g> goes down.
+-- The jump line is re-centred so your eyes stay in one place. Counts work: 3<C-g>.
+vim.keymap.set({ "n", "x" }, "<C-g>", "}zz", { desc = "Next paragraph (centred)" })
+vim.keymap.set({ "n", "x" }, "<C-t>", "{zz", { desc = "Previous paragraph (centred)" })
+
+-- Screen jumps (left-hand H / M / L): <leader>v + top / centre / bottom.
+vim.keymap.set({ "n", "x" }, "<leader>vt", "H", { desc = "Cursor to top of screen" })
+vim.keymap.set({ "n", "x" }, "<leader>vc", "M", { desc = "Cursor to centre of screen" })
+vim.keymap.set({ "n", "x" }, "<leader>vb", "L", { desc = "Cursor to bottom of screen" })
+pcall(function()
+  require("which-key").add({ { "<leader>v", group = "view / screen", mode = { "n", "x" } } })
+end)
+
 -- LEAP
 
 -- Jump

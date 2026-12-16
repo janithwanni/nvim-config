@@ -440,6 +440,24 @@ ins_left({
   cond = hide_in_width,
 })
 
+-- Breadcrumb (function > class > ...) from nvim-navic (editor.navic extra).
+-- The extra's own lualine hook is skipped because this file sets lualine up
+-- with config(), so the component is added here.
+ins_left({
+  function()
+    -- Plain text: navic's own highlight groups don't match this theme's bg.
+    return require("nvim-navic").get_location({ highlight = false })
+  end,
+  cond = function()
+    if not hide_in_width() then
+      return false
+    end
+    local ok, navic = pcall(require, "nvim-navic")
+    return ok and navic.is_available()
+  end,
+  color = { fg = colors.CYAN },
+})
+
 -- for _, icons in pairs(icon_sets_list) do
 --   ins_left({
 --     function()
